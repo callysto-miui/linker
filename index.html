@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OneLink — One-Time Secret URLs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080808;
+      --surface: #111111;
+      --border: #222;
+      --accent: #e0ff60;
+      --accent2: #ff6b35;
+      --text: #f0f0f0;
+      --muted: #666;
+      --radius: 4px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 20px;
+      overflow-x: hidden;
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(224,255,96,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(224,255,96,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .logo span { color: var(--accent); }
+
+    .tagline {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 32px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      border-radius: var(--radius);
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    select option { background: #111; }
+
+    .btn {
+      width: 100%;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      border-radius: var(--radius);
+    }
+
+    .btn:hover { background: #f0ff80; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* Result card */
+    #result-card {
+      display: none;
+      background: #0d150a;
+      border: 1px solid #2a4010;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #result-card .card-title { color: #8ccc40; }
+
+    .result-url-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid #2a4010;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+    }
+
+    .result-url {
+      flex: 1;
+      font-size: 0.82rem;
+      color: var(--accent);
+      word-break: break-all;
+      letter-spacing: 0.02em;
+    }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid #2a4010;
+      color: #8ccc40;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      padding: 6px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      border-radius: var(--radius);
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover { background: #1a2e0a; }
+    .copy-btn.copied { color: #e0ff60; border-color: #4a7020; }
+
+    .result-note {
+      font-size: 0.68rem;
+      color: #556633;
+      letter-spacing: 0.05em;
+      line-height: 1.6;
+    }
+
+    .result-note strong { color: #8ccc40; }
+
+    /* Error */
+    #error-msg {
+      display: none;
+      background: #150808;
+      border: 1px solid #401010;
+      color: #ff6b6b;
+      font-size: 0.75rem;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-radius: var(--radius);
+      letter-spacing: 0.05em;
+    }
+
+    /* How it works */
+    .how-it-works {
+      border: 1px solid var(--border);
+      padding: 28px 32px;
+    }
+
+    .steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      color: #000;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 2px;
+    }
+
+    .step-text {
+      font-size: 0.75rem;
+      color: #aaa;
+      line-height: 1.6;
+      padding-top: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .step-text strong { color: var(--text); }
+
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-size: 0.62rem;
+      color: #333;
+      letter-spacing: 0.1em;
+    }
+
+    .dot { display: inline-block; width: 5px; height: 5px; background: var(--accent); border-radius: 50%; margin: 0 8px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">ONE<span>LINK</span></div>
+      <p class="tagline">One-time secret URL masker — real link never exposed</p>
+    </header>
+
+    <div class="card">
+      <div class="card-title">// Create One-Time Link</div>
+
+      <div id="error-msg"></div>
+
+      <div class="input-group">
+        <div>
+          <label>Your Real URL</label>
+          <input type="url" id="url-input" placeholder="https://example.com/secret-page" />
+        </div>
+        <div>
+          <label>Link Expiry (optional)</label>
+          <select id="expiry-select">
+            <option value="">No expiry — burns on first visit</option>
+            <option value="5">5 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="1440">24 hours</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn" id="create-btn" onclick="createLink()">
+        Generate One-Time Link →
+      </button>
+    </div>
+
+    <div id="result-card">
+      <div class="card-title">// Your One-Time Link is Ready</div>
+      <div class="result-url-wrap">
+        <span class="result-url" id="result-url"></span>
+        <button class="copy-btn" id="copy-btn" onclick="copyLink()">COPY</button>
+      </div>
+      <p class="result-note">
+        <strong>🔥 Burned on first visit.</strong> Once someone opens this link, it is permanently destroyed. The real URL will never appear in the address bar — it stays hidden inside our viewer. Share this link safely.
+      </p>
+    </div>
+
+    <div class="how-it-works card-title" style="margin-bottom:12px; padding: 0 2px;">// How It Works</div>
+    <div class="how-it-works">
+      <ul class="steps">
+        <li class="step">
+          <div class="step-num">1</div>
+          <p class="step-text"><strong>Paste your real URL</strong> — the destination you want to hide from others.</p>
+        </li>
+        <li class="step">
+          <div class="step-num">2</div>
+          <p class="step-text"><strong>Get a masked link</strong> — a one-time token URL hosted on this server.</p>
+        </li>
+        <li class="step">
+          <div class="step-num">3</div>
+          <p class="step-text"><strong>Share it</strong> — the recipient opens the link and sees the content inside a full-screen viewer.</p>
+        </li>
+        <li class="step">
+          <div class="step-num">4</div>
+          <p class="step-text"><strong>Link is instantly burned</strong> — after the first visit, the token is deleted forever. The real URL is never shown in the address bar.</p>
+        </li>
+      </ul>
+    </div>
+
+    <footer>
+      ONELINK <span class="dot"></span> ONE-TIME SECURE URL MASKER <span class="dot"></span> BUILT FOR PRIVACY
+    </footer>
+  </div>
+
+  <script>
+    async function createLink() {
+      const url = document.getElementById('url-input').value.trim();
+      const expiry = document.getElementById('expiry-select').value;
+      const btn = document.getElementById('create-btn');
+      const errEl = document.getElementById('error-msg');
+      const resultCard = document.getElementById('result-card');
+
+      errEl.style.display = 'none';
+      resultCard.style.display = 'none';
+
+      if (!url) {
+        showError('Please enter a URL.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+
+      try {
+        const res = await fetch('/api/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, expiryMinutes: expiry ? parseInt(expiry) : null })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.error || 'Something went wrong.');
+          return;
+        }
+
+        document.getElementById('result-url').textContent = data.shortUrl;
+        resultCard.style.display = 'block';
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      } catch (err) {
+        showError('Network error. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate One-Time Link →';
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = '⚠ ' + msg;
+      el.style.display = 'block';
+    }
+
+    function copyLink() {
+      const url = document.getElementById('result-url').textContent;
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = document.getElementById('copy-btn');
+        btn.textContent = 'COPIED!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'COPY';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    document.getElementById('url-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') createLink();
+    });
+  </script>
+</body>
+</html>

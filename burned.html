@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Link Burned — OneLink</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #080808;
+      color: #f0f0f0;
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .icon { font-size: 4rem; margin-bottom: 24px; animation: flicker 2s infinite; }
+    @keyframes flicker {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #e0ff60;
+    }
+
+    p {
+      font-size: 0.78rem;
+      color: #666;
+      letter-spacing: 0.1em;
+      line-height: 1.7;
+      max-width: 360px;
+      margin: 0 auto 32px;
+    }
+
+    a {
+      display: inline-block;
+      background: #e0ff60;
+      color: #000;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 12px 28px;
+      text-decoration: none;
+      border-radius: 4px;
+    }
+
+    a:hover { background: #f0ff80; }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="icon">🔥</div>
+    <h1>Link Burned</h1>
+    <p>This one-time link has already been used or has expired.<br>It no longer exists — and neither does the real URL.</p>
+    <a href="/">Create a New Link</a>
+  </div>
+</body>
+</html>
